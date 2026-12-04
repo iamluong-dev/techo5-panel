@@ -171,6 +171,7 @@ public class PanelService extends Service {
             @Override
             public void run() {
                 installModels();
+                installFonts();
                 superviseDaemon();
             }
         }, "daemon").start();
@@ -643,6 +644,38 @@ public class PanelService extends Service {
             Log.w(TAG, "installing the wake word models", e);
         }
         if (added > 0) Log.i(TAG, "wake word models: " + added + " files added from the app");
+    }
+
+    /**
+     * The fonts the app carries (a full Latin font with Vietnamese, and the Japanese CJK subset),
+     * any this tablet does not have yet, into files/fonts where echod's own-fonts loader looks.
+     * Same rule as the models: a file already there is the owner's and is left alone.
+     */
+    private void installFonts() {
+        File dir = new File(getFilesDir(), "fonts");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            Log.w(TAG, "could not make " + dir);
+            return;
+        }
+        int added = 0;
+        try {
+            String[] names = getAssets().list("fonts");
+            if (names == null) return;
+            for (String name : names) {
+                File f = new File(dir, name);
+                if (f.exists()) continue;
+                File tmp = new File(dir, name + ".new");
+                try (InputStream in = getAssets().open("fonts/" + name);
+                     FileOutputStream o = new FileOutputStream(tmp)) {
+                    byte[] buf = new byte[1 << 16];
+                    for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
+                }
+                if (tmp.renameTo(f)) added++;
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "installing the bundled fonts", e);
+        }
+        if (added > 0) Log.i(TAG, "fonts: " + added + " files added from the app");
     }
 
     /** Starts echod, logs what it prints, and starts it again if it exits, waiting longer each time. */

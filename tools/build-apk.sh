@@ -245,6 +245,15 @@ for m in $MODEL_NAMES; do
 	done
 done
 
+# The fonts the app carries, as assets: a full Latin font (Vietnamese included) and the Japanese
+# CJK subset, for screens whose bundled fonts lack the glyphs. PanelService puts any a tablet does
+# not have yet into files/fonts, where echod's own-fonts loader looks.
+mkdir -p "$out/apk/assets/fonts"
+for fnt in "$here/fonts/"*.ttf; do
+	[ -f "$fnt" ] || die "no fonts in $here/fonts (expected the bundled .ttf files)"
+	cp "$fnt" "$out/apk/assets/fonts/"
+done
+
 # The licenses go in the APK with what they cover.
 cp "$here/NOTICE" "$out/apk/assets/NOTICE"
 cp "$here/LICENSE" "$out/apk/assets/LICENSE"
