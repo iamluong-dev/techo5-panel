@@ -1,0 +1,79 @@
+name: Build Panel APK (Vietnamese + Japanese fonts)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'app/**'
+      - 'tools/**'
+      - 'fonts/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the panel fork
+        uses: actions/checkout@v4
+        with:
+          path: panel
+
+      - name: Check out the techo5 fork (patched fonts)
+        uses: actions/checkout@v4
+        with:
+          repository: iamluong-dev/techo5
+          path: techo5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+
+      - name: Set up the Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "build-tools;34.0.0" "platforms;android-34" "ndk;28.2.13676358"
+
+      - name: Fetch the wake word models
+        working-directory: techo5
+        run: python3 tools/fetch-inputs.py
+
+      - name: Make an ephemeral signing key
+        run: |
+          PASS=$(openssl rand -base64 24)
+          echo "KEYSTORE_PASS=$PASS" >> "$GITHUB_ENV"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/panel.keystore" -alias panel \
+            -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=techo5-panel fork build"
+
+      - name: Build the APK
+        working-directory: panel
+        env:
+          KEYSTORE: ${{ runner.temp }}/panel.keystore
+          KEY_ALIAS: panel
+          PANEL_UPDATE_URL: https://github.com/iamluong-dev/techo5-panel/releases/latest/download
+        run: tools/build-apk.sh ../techo5
+
+      - name: Upload the APK as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: techo5-panel-apk
+          path: panel/build/techo5-panel.apk
+
+      - name: Publish the APK to a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: panel-vi-${{ github.run_number }}
+          name: Panel APK (Vietnamese + Japanese fonts) build ${{ github.run_number }}
+          files: panel/build/techo5-panel.apk
