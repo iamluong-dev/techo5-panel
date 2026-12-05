@@ -50,13 +50,17 @@ jobs:
         working-directory: techo5
         run: python3 tools/fetch-inputs.py
 
-      - name: Make an ephemeral signing key
+      - name: Restore the fixed signing key
+        env:
+          PANEL_KEYSTORE_BASE64: ${{ secrets.PANEL_KEYSTORE_BASE64 }}
+          PANEL_KEYSTORE_PASS: ${{ secrets.PANEL_KEYSTORE_PASS }}
         run: |
-          PASS=$(openssl rand -base64 24)
-          echo "KEYSTORE_PASS=$PASS" >> "$GITHUB_ENV"
-          keytool -genkeypair -keystore "$RUNNER_TEMP/panel.keystore" -alias panel \
-            -keyalg RSA -keysize 2048 -validity 3650 \
-            -storepass "$PASS" -keypass "$PASS" -dname "CN=techo5-panel fork build"
+          if [ -z "$PANEL_KEYSTORE_BASE64" ] || [ -z "$PANEL_KEYSTORE_PASS" ]; then
+            echo "Repo secrets PANEL_KEYSTORE_BASE64 / PANEL_KEYSTORE_PASS are not set" >&2
+            exit 1
+          fi
+          echo "$PANEL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/panel.keystore"
+          echo "KEYSTORE_PASS=$PANEL_KEYSTORE_PASS" >> "$GITHUB_ENV"
 
       - name: Build the APK
         working-directory: panel
@@ -72,9 +76,23 @@ jobs:
           name: techo5-panel-apk
           path: panel/build/techo5-panel.apk
 
+      - name: Prepare the OTA release assets (version.json + versioned APK)
+        working-directory: panel
+        run: |
+          code=$(cat build/version-code)
+          name=$(cat build/version-name)
+          cp build/techo5-panel.apk "build/techo5-panel-$code.apk"
+          sha=$(sha256sum "build/techo5-panel-$code.apk" | cut -d' ' -f1)
+          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "%s",\n  "sha256": "%s"\n}\n' \
+            "$code" "$name" "techo5-panel-$code.apk" "$sha" > build/version.json
+          cat build/version.json
+
       - name: Publish the APK to a release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: panel-vi-${{ github.run_number }}
           name: Panel APK (Vietnamese + Japanese fonts) build ${{ github.run_number }}
-          files: panel/build/techo5-panel.apk
+          files: |
+            panel/build/techo5-panel.apk
+            panel/build/techo5-panel-*.apk
+            panel/build/version.json
