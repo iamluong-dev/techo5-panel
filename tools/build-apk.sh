@@ -36,7 +36,8 @@ set -eu
 
 # Where a release build updates from: the latest release's downloads (version.json and the APK).
 PUBLIC_UPDATE_URL=https://github.com/HuskerMinion/techo5-panel/releases/latest/download
-# x86-only test build for Intel Atom tablets (ZenPad P01MA, Android 6): the ARM echod dies under
+# x86-only test build for Intel Atom tablets (ZenPad P01MA, Android 6). Needs techo5 with the
+# rfcomm socketcall fix for i386 (iamluong-dev/techo5). The ARM echod dies under
 # Houdini translation (Go runtime: bad stack bounds), so this branch builds GOARCH=386 only.
 ABIS="x86"
 # The app's minSdkVersion: Android 6.0 (API 23) on this branch — lowered from 25 (Android 7.1,
