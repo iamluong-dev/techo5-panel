@@ -18,6 +18,9 @@ import java.io.InputStream;
  * What Android 7.1 (API 25, Fire OS 6 on the Echo Show 5) lacks of what the app uses: foreground
  * service starts, notification channels and java.nio.file arrived with Android 8.0. Everything else
  * calls these instead, and on Android 8.0 and later they do what the app always did.
+ *
+ * <p>On this branch the floor is Android 6.0 (API 23): direct boot and UserManager.isUserUnlocked()
+ * arrived with Android 7.0, so unlocked() below answers for them there.
  */
 final class Compat {
     private Compat() {
@@ -47,8 +50,16 @@ final class Compat {
         return new Notification.Builder(ctx).setPriority(Notification.PRIORITY_LOW);
     }
 
-    /** Whether the user's storage is unlocked. Fire OS 6 starts the home app before it is (direct boot). */
+    /**
+     * Whether the user's storage is unlocked. Fire OS 6 starts the home app before it is (direct boot).
+     * Before Android 7.0 there is no direct boot and no isUserUnlocked(): storage is there from the
+     * start, so the answer is always yes (and MainActivity's wait for ACTION_USER_UNLOCKED, an
+     * Android 7.0 broadcast, is never reached).
+     */
     static boolean unlocked(Context ctx) {
+        if (Build.VERSION.SDK_INT < 24) {
+            return true;
+        }
         return ctx.getSystemService(UserManager.class).isUserUnlocked();
     }
 

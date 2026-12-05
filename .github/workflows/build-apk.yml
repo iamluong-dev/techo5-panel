@@ -3,7 +3,7 @@ name: Build Panel APK (Vietnamese + Japanese fonts)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, android6]
     paths:
       - '.github/workflows/build-apk.yml'
       - 'app/**'
