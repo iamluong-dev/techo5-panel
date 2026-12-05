@@ -36,7 +36,7 @@ entries=$(jar tf "$apk" | tr -d '\r')
 bad=$(printf '%s\n' "$entries" | grep -F '\' || true)
 [ -z "$bad" ] || fail "entries named with a backslash: $(printf '%s ' $bad)"
 
-for abi in arm64-v8a armeabi-v7a; do
+for abi in x86; do
 	printf '%s\n' "$entries" | grep -qx "lib/$abi/libechod.so" || fail "no lib/$abi/libechod.so"
 done
 want=$(for m in $MODEL_NAMES; do printf 'assets/models/%s.json\nassets/models/%s.tflite\n' "$m" "$m"; done | sort)
@@ -54,8 +54,8 @@ if [ -n "$sums" ]; then
 	if command -v sha256sum >/dev/null 2>&1; then hash="sha256sum"; else hash="shasum -a 256"; fi
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT
-	(cd "$tmp" && jar xf "$apk_abs" $(for abi in arm64-v8a armeabi-v7a; do printf 'lib/%s/libechod.so ' "$abi"; done))
-	for abi in arm64-v8a armeabi-v7a; do
+	(cd "$tmp" && jar xf "$apk_abs" $(for abi in x86; do printf 'lib/%s/libechod.so ' "$abi"; done))
+	for abi in x86; do
 		want=$(sed -n "s/^\([0-9a-f]\{64\}\)  *\*\{0,1\}libechod-$abi\.so$/\1/p" "$sums" | head -1)
 		[ -n "$want" ] || fail "$sums has no libechod-$abi.so"
 		have=$($hash "$tmp/lib/$abi/libechod.so" | cut -d' ' -f1)

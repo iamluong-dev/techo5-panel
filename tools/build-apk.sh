@@ -36,8 +36,9 @@ set -eu
 
 # Where a release build updates from: the latest release's downloads (version.json and the APK).
 PUBLIC_UPDATE_URL=https://github.com/HuskerMinion/techo5-panel/releases/latest/download
-# Both ABIs: arm64 for 64-bit tablets, armv7 for the 32-bit ones (Fire OS) and Androids before 64-bit.
-ABIS="arm64-v8a armeabi-v7a"
+# x86-only test build for Intel Atom tablets (ZenPad P01MA, Android 6): the ARM echod dies under
+# Houdini translation (Go runtime: bad stack bounds), so this branch builds GOARCH=386 only.
+ABIS="x86"
 # The app's minSdkVersion: Android 6.0 (API 23) on this branch — lowered from 25 (Android 7.1,
 # Fire OS 6 on the Echo Show 5) to test older tablets. Before Android 8.0 the service
 # starts as a plain service and its notification has no channel (Compat.java), and before
@@ -212,6 +213,7 @@ else
 		case "$abi" in
 		arm64-v8a) goarch=arm64 goarm="" triple=aarch64-linux-android ;;
 		armeabi-v7a) goarch=arm goarm=7 triple=armv7a-linux-androideabi ;;
+		x86) goarch=386 goarm="" triple=i686-linux-android ;;
 		*) die "unknown ABI $abi" ;;
 		esac
 		cc=$(ls "$ndk"/toolchains/llvm/prebuilt/*/bin/$triple$API-clang* 2>/dev/null | head -1)

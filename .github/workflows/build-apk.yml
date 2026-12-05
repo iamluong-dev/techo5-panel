@@ -3,7 +3,7 @@ name: Build Panel APK (Vietnamese + Japanese fonts)
 on:
   workflow_dispatch:
   push:
-    branches: [main, android6]
+    branches: [androidx86]
     paths:
       - '.github/workflows/build-apk.yml'
       - 'app/**'
@@ -67,7 +67,7 @@ jobs:
         env:
           KEYSTORE: ${{ runner.temp }}/panel.keystore
           KEY_ALIAS: panel
-          PANEL_UPDATE_URL: https://github.com/iamluong-dev/techo5-panel/releases/latest/download
+          PANEL_UPDATE_URL: "none"
         run: sh tools/build-apk.sh ../techo5
 
       - name: Upload the APK as an artifact
@@ -76,23 +76,11 @@ jobs:
           name: techo5-panel-apk
           path: panel/build/techo5-panel.apk
 
-      - name: Prepare the OTA release assets (version.json + versioned APK)
-        working-directory: panel
-        run: |
-          code=$(cat build/version-code)
-          name=$(cat build/version-name)
-          cp build/techo5-panel.apk "build/techo5-panel-$code.apk"
-          sha=$(sha256sum "build/techo5-panel-$code.apk" | cut -d' ' -f1)
-          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "%s",\n  "sha256": "%s"\n}\n' \
-            "$code" "$name" "techo5-panel-$code.apk" "$sha" > build/version.json
-          cat build/version.json
-
       - name: Publish the APK to a release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: panel-vi-${{ github.run_number }}
-          name: Panel APK (Vietnamese + Japanese fonts) build ${{ github.run_number }}
+          tag_name: androidx86-test-${{ github.run_number }}
+          name: Panel APK x86 test build ${{ github.run_number }}
+          prerelease: true
           files: |
             panel/build/techo5-panel.apk
-            panel/build/techo5-panel-*.apk
-            panel/build/version.json
