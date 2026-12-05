@@ -48,7 +48,10 @@ GO_VERSION=1.27.3
 NDK_VERSION=28.2.13676358
 # The wake word models the APK carries, each as <name>.tflite and <name>.json: the Echos' own set
 # (techo5's tools/fetch-inputs.py), and nothing else that happens to be in the folder.
-MODEL_NAMES="okay_nabu hey_jarvis hey_mycroft alexa computer jarvis hey_friday glados hal terminator marvin home_assistant"
+# Fork note: 'terminator' dropped — techo5's tools/fetch-inputs.py does not fetch it (its MODELS +
+# EXTRA_MODELS cover the other eleven), so the copy loop below dies on the missing files. The word
+# is unused here; the remaining eleven, alexa included, ship as before.
+MODEL_NAMES="okay_nabu hey_jarvis hey_mycroft alexa computer jarvis hey_friday glados hal marvin home_assistant"
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 techo5=${1:-${TECHO5:-$here/../techo5}}
