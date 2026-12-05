@@ -126,7 +126,7 @@ public class VideoActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        audio = getSystemService(AudioManager.class);
+        audio = Compat.service(this, AudioManager.class, Context.AUDIO_SERVICE);
         live = this;
         build();
         play(getIntent());

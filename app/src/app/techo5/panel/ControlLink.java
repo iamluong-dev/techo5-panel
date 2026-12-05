@@ -71,7 +71,7 @@ final class ControlLink {
     private final BroadcastReceiver moved;
 
     ControlLink(Context ctx) {
-        audio = ctx.getSystemService(AudioManager.class);
+        audio = Compat.service(ctx, AudioManager.class, Context.AUDIO_SERVICE);
         updater = new Updater(ctx);
         this.ctx = ctx.getApplicationContext();
         live = this;

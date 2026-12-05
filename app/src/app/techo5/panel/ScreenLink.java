@@ -185,7 +185,7 @@ final class ScreenLink {
 
     /** The display in landscape, scaled down to at most 1280 wide: the Show's layouts are drawn for that. */
     private static int[] canvasSize(Context ctx) {
-        Display d = ctx.getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+        Display d = Compat.service(ctx, DisplayManager.class, Context.DISPLAY_SERVICE).getDisplay(Display.DEFAULT_DISPLAY);
         Point p = new Point();
         d.getRealSize(p);
         int w = Math.max(p.x, p.y), h = Math.min(p.x, p.y);

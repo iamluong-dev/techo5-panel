@@ -173,13 +173,10 @@ final class BleLink {
     }
 
     private boolean permitted() {
-        if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) return false;
+        if (!Compat.hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)) return false;
         return Build.VERSION.SDK_INT < 31 ||
-                (context.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN)
-                    == PackageManager.PERMISSION_GRANTED &&
-                 context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
-                    == PackageManager.PERMISSION_GRANTED);
+                (Compat.hasPermission(context, Manifest.permission.BLUETOOTH_SCAN) &&
+                 Compat.hasPermission(context, Manifest.permission.BLUETOOTH_CONNECT));
     }
 
     private void scan(final LocalSocket conn) throws IOException {

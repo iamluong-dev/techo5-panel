@@ -95,7 +95,7 @@ public class PanelService extends Service {
         // Android 11 and later refuse apps the netlink requests Go lists interfaces with, so echod
         // reads them from a file this keeps current: at start, and whenever the network changes.
         writeInterfaces();
-        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        ConnectivityManager cm = Compat.service(this, ConnectivityManager.class, Context.CONNECTIVITY_SERVICE);
         networkWatch = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(Network network) {
@@ -239,7 +239,7 @@ public class PanelService extends Service {
         if (p != null) p.destroy();
         if (networkWatch != null) {
             try {
-                getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkWatch);
+                Compat.service(this, ConnectivityManager.class, Context.CONNECTIVITY_SERVICE).unregisterNetworkCallback(networkWatch);
             } catch (RuntimeException ignored) {
             }
         }
@@ -600,7 +600,7 @@ public class PanelService extends Service {
      * deaf until somebody opens it.
      */
     private void askForMic() {
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (Compat.hasPermission(this, android.Manifest.permission.RECORD_AUDIO)) {
             return;
         }
         long now = System.currentTimeMillis();

@@ -38,12 +38,14 @@ set -eu
 PUBLIC_UPDATE_URL=https://github.com/HuskerMinion/techo5-panel/releases/latest/download
 # Both ABIs: arm64 for 64-bit tablets, armv7 for the 32-bit ones (Fire OS) and Androids before 64-bit.
 ABIS="arm64-v8a armeabi-v7a"
-# The app's minSdkVersion: Android 6.0 (API 23) on this branch — lowered from 25 (Android 7.1,
-# Fire OS 6 on the Echo Show 5) to test older tablets. Before Android 8.0 the service
-# starts as a plain service and its notification has no channel (Compat.java), and before
-# Android 7.0 there is no direct boot, so Compat.unlocked() always says unlocked there.
+# The app's minSdkVersion: Android 5.0 (API 21) on this branch — lowered from 25 (Android 7.1,
+# Fire OS 6 on the Echo Show 5) through 23 (Android 6.0, the android6 branch) to test older
+# tablets. Before Android 8.0 the service starts as a plain service and its notification has no
+# channel (Compat.java); before Android 7.0 there is no direct boot, so Compat.unlocked()
+# always says unlocked there; before Android 6.0 there are no runtime permissions and no
+# getSystemService(Class), so Compat.hasPermission() and Compat.service() answer for them.
 # The NDK compiler is picked for the same API level, and d8 builds for it.
-API=23
+API=21
 # The Go and the NDK echod is built with: techo5's .github/workflows/build.yml (the panel job) names
 # the same two. Move them together.
 GO_VERSION=1.27.3

@@ -63,7 +63,7 @@ public class MainActivity extends Activity implements ScreenLink.Viewer {
             return;
         }
 
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (!Compat.hasPermission(this, Manifest.permission.RECORD_AUDIO)) {
             text = new TextView(this);
             text.setPadding(48, 48, 48, 48);
             text.setTextSize(20);
@@ -124,13 +124,13 @@ public class MainActivity extends Activity implements ScreenLink.Viewer {
 
     private void askForBleIfNeeded() {
         if (!bleOn || view == null || askedForBle || permissionPending) return;
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!Compat.hasPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)) {
             askedForBle = true;
             permissionPending = true;
             requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION}, ASK_BLE);
         } else if (android.os.Build.VERSION.SDK_INT >= 31 &&
-                (checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED ||
-                 checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)) {
+                (!Compat.hasPermission(this, Manifest.permission.BLUETOOTH_SCAN) ||
+                 !Compat.hasPermission(this, Manifest.permission.BLUETOOTH_CONNECT))) {
             askedForBle = true;
             permissionPending = true;
             requestPermissions(new String[] {Manifest.permission.BLUETOOTH_SCAN,
@@ -150,7 +150,7 @@ public class MainActivity extends Activity implements ScreenLink.Viewer {
 
     private void askForCameraIfNeeded() {
         if (!cameraOn || cameraPrompted || permissionPending || view == null ||
-                checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) return;
+                Compat.hasPermission(this, Manifest.permission.CAMERA)) return;
         cameraPrompted = true;
         permissionPending = true;
         requestPermissions(new String[] {Manifest.permission.CAMERA}, ASK_CAMERA);
@@ -175,7 +175,7 @@ public class MainActivity extends Activity implements ScreenLink.Viewer {
         super.onResume();
         foreground = this;
         // The microphone can be taken back while the app runs (Fire OS does, see HomeGuard): ask again.
-        if (view != null && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (view != null && !Compat.hasPermission(this, Manifest.permission.RECORD_AUDIO)) {
             askForMic();
         }
         fullScreen();

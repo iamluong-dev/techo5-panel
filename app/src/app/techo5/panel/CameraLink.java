@@ -79,7 +79,7 @@ final class CameraLink {
     private int[] advertisedPreview() {
         if (!permissionGranted()) return new int[] {640, 480};
         try {
-            CameraManager manager = context.getSystemService(CameraManager.class);
+            CameraManager manager = Compat.service(context, CameraManager.class, Context.CAMERA_SERVICE);
             for (String id : manager.getCameraIdList()) {
                 CameraCharacteristics caps = manager.getCameraCharacteristics(id);
                 Integer facing = caps.get(CameraCharacteristics.LENS_FACING);
@@ -99,7 +99,7 @@ final class CameraLink {
     }
 
     private boolean permissionGranted() {
-        return context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        return Compat.hasPermission(context, Manifest.permission.CAMERA);
     }
 
     // Legacy camera enumeration does not open the sensor. Android Things may omit the usual
