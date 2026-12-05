@@ -72,9 +72,3 @@ jobs:
           name: techo5-panel-apk
           path: panel/build/techo5-panel.apk
 
-      - name: Publish the APK to a release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: panel-vi-${{ github.run_number }}
-          name: Panel APK (Vietnamese + Japanese fonts) build ${{ github.run_number }}
-          files: panel/build/techo5-panel.apk
