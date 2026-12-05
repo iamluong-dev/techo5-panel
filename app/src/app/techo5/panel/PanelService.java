@@ -112,7 +112,15 @@ public class PanelService extends Service {
                 writeInterfaces();
             }
         };
-        cm.registerDefaultNetworkCallback(networkWatch);
+        if (android.os.Build.VERSION.SDK_INT >= 24) {
+            cm.registerDefaultNetworkCallback(networkWatch);
+        } else {
+            // API 23 and earlier: registerDefaultNetworkCallback does not exist yet
+            // (it arrived in API 24). An unfiltered NetworkRequest callback (API 21+)
+            // reports the same connectivity changes; writeInterfaces() is idempotent,
+            // so the extra callbacks are harmless.
+            cm.registerNetworkCallback(new android.net.NetworkRequest.Builder().build(), networkWatch);
+        }
 
         new Updater(this).start();
 
