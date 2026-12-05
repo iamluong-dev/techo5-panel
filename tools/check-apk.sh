@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks a built APK before it goes anywhere: every entry named with '/', echod there for both ABIs,
-# exactly the twelve wake word models and nothing else beside them, NOTICE and LICENSE there, and a
+# exactly the wake word models and nothing else beside them, NOTICE and LICENSE there, and a
 # release build not debuggable. build-apk.sh runs it on each build, and release.sh again before a
 # release.
 #
@@ -11,7 +11,8 @@
 set -eu
 
 # The models, as build-apk.sh's MODEL_NAMES has them: each as <name>.tflite and <name>.json.
-MODEL_NAMES="okay_nabu hey_jarvis hey_mycroft alexa computer jarvis hey_friday glados hal terminator marvin home_assistant"
+# Fork note: as in build-apk.sh, terminator is dropped: fetch-inputs.py never fetches it.
+MODEL_NAMES="okay_nabu hey_jarvis hey_mycroft alexa computer jarvis hey_friday glados hal marvin home_assistant"
 
 apk=$1
 kind=${2:-release}
@@ -40,7 +41,7 @@ for abi in arm64-v8a armeabi-v7a; do
 done
 want=$(for m in $MODEL_NAMES; do printf 'assets/models/%s.json\nassets/models/%s.tflite\n' "$m" "$m"; done | sort)
 have=$(printf '%s\n' "$entries" | grep '^assets/models/' | grep -v '/$' | sort || true)
-[ "$have" = "$want" ] || fail "assets/models is not the twelve wake word models: has
+[ "$have" = "$want" ] || fail "assets/models is not the expected wake word models: has
 $have"
 for f in assets/NOTICE assets/LICENSE; do
 	printf '%s\n' "$entries" | grep -qx "$f" || fail "no $f"
@@ -69,4 +70,4 @@ if [ "$kind" = release ]; then
 		fail "a release build is debuggable"
 	fi
 fi
-echo "== $apk: entries named with '/', both ABIs$libs, the twelve models, NOTICE and LICENSE, $kind"
+echo "== $apk: entries named with '/', both ABIs$libs, the eleven models, NOTICE and LICENSE, $kind"
